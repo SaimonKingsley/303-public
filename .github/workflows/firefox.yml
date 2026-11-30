@@ -1,0 +1,30 @@
+name: Проверка Фотоатласа
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firefox-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  firefox:
+    name: Сборка и проверка в Firefox
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Установить зависимости проекта
+        run: npm ci
+      - name: Установить Firefox для Playwright
+        run: npx --no-install playwright-core install --with-deps firefox
+      - name: Собрать приложение и проверить поездку
+        run: npm test

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163e38"><title>Фотоатлас — карта поездки</title></head>
+<body>
+<header><div class="brand"><span aria-hidden="true">◎</span> Фотоатлас</div><button id="choose">Выбрать фотографии</button><input id="files" type="file" accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif" multiple hidden></header>
+<main><aside><h1>Моя поездка</h1><p id="status" role="status">Выберите JPEG, HEIC или HEIF с телефона или перетащите их на карту.</p><button id="append" hidden>Добавить фотографии</button>
+<button id="add-folder" hidden>Добавить папку</button>
+<input id="folder-files" type="file" webkitdirectory multiple hidden>
+<p id="import-note" role="status" hidden></p><details id="skipped" hidden>
+<summary>Файлы вне карты</summary>
+<ul id="skipped-files"></ul>
+</details><div id="day-filter" hidden>
+<label for="day">День поездки</label>
+<output id="day-label" for="day">Все дни</output>
+<input id="day" type="range" min="0" max="1" step="1" value="0">
+</div><div id="search-box" hidden>
+<label for="photo-search">Поиск по имени файла</label>
+<input id="photo-search" type="search" placeholder="Например, IMG_5606">
+</div><button id="open-gallery" hidden>Смотреть фотографии</button>
+<button id="export-places" hidden>Скачать места (GeoJSON)</button><p class="note">Снимки открываются на вашем устройстве.</p><label id="order-label" hidden>Порядок мест
+<select id="place-order"><option value="import">Как загружены</option><option value="early">Сначала ранние</option><option value="late">Сначала поздние</option></select>
+</label><ul id="places" aria-label="Места съёмки"></ul></aside><section id="map" aria-label="Карта мест съёмки"></section></main>
+<dialog id="viewer"><button id="close" autofocus>Закрыть</button><img id="photo" alt=""><h2 id="name"></h2><p id="date"></p>
+<p>Широта, долгота: <span id="coordinates"></span></p>
+<button id="copy-coordinates">Скопировать координаты</button>
+<button id="photo-location">Показать на карте</button><div id="copy-status" role="status"></div><nav><button id="prev">Назад</button><span id="count"></span><button id="next">Далее</button></nav></dialog>
+<script type="module" src="/src/main.js"></script></body></html>
