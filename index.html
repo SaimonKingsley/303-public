@@ -16,6 +16,14 @@
 <label for="photo-search">Поиск по имени файла</label>
 <input id="photo-search" type="search" placeholder="Например, IMG_5606">
 </div><button id="open-gallery" hidden>Смотреть фотографии</button>
+<fieldset id="trip-route" hidden><legend>Маршрут по времени съёмки</legend>
+<label for="route-mode">Способ передвижения</label>
+<select id="route-mode"><option value="foot">Пешком</option><option value="car">На машине</option><option value="sequence">Порядок снимков</option></select>
+<p id="route-privacy" class="note">По кнопке «Построить» координаты мест получит сервис маршрутов FOSSGIS.</p>
+<button id="route-build">Построить</button> <button id="route-hide" hidden>Скрыть маршрут</button>
+<p id="route-status" role="status"></p>
+<small>Маршруты: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a></small>
+</fieldset>
 <button id="export-places" hidden>Скачать места (GeoJSON)</button><p class="note">Снимки открываются на вашем устройстве.</p><label id="order-label" hidden>Порядок мест
 <select id="place-order"><option value="import">Как загружены</option><option value="early">Сначала ранние</option><option value="late">Сначала поздние</option></select>
 </label><ul id="places" aria-label="Места съёмки"></ul></aside><section id="map" aria-label="Карта мест съёмки"></section></main>

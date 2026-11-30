@@ -1,6 +1,6 @@
 import {byId} from './dom.js';
 import {captureTime} from './photos.js';
-import {clearPlaces, displayPlaces} from './places.js';
+import {clearPlaces, displayPlaces, setRoutePhotos} from './places.js';
 import {openGallery, resetGallery} from './gallery.js';
 import {downloadPlaces} from './geojson.js';
 import {bindImport} from './import.js';
@@ -36,6 +36,7 @@ function renderDay() {
   exportButton.hidden = groups.size === 0;
   exportButton.onclick = () => downloadPlaces(groups, option.key);
   displayPlaces(groups, openGallery);
+  setRoutePhotos(visible);
   if (query && !visible.length) byId('status').textContent = 'По этому имени снимков не найдено.';
   else if (option.key || query) byId('status').textContent = 'На карте: ' + visible.length + ' из ' + tripPhotos.length;
   else byId('status').textContent = importSummary;
@@ -52,6 +53,7 @@ function beginImport(append) {
   galleryButton.onclick = null;
   exportButton.hidden = true;
   exportButton.onclick = null;
+  setRoutePhotos([]);
   resetGallery();
   clearPlaces();
   byId('day-filter').hidden = true;

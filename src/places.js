@@ -2,9 +2,11 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
 import {byId} from './dom.js';
+import {bindRoute} from './route.js';
 import {captureTime} from './photos.js';
 
 const map = L.map('map').setView([53, 39], 4);
+export const setRoutePhotos = bindRoute(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   referrerPolicy: 'strict-origin-when-cross-origin',

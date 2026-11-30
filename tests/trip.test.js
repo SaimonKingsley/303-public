@@ -92,3 +92,39 @@ test('добавление более раннего дня сохраняет �
   await day.press('ArrowLeft');
   assert.deepEqual(await page.locator('#places button').allTextContents(), ['lake-may-02.jpg']);
 });
+
+test('маршрут учитывает время съёмки, способ передвижения и выбранный день', async t => {
+  const page = await openAtlas(t);
+  const requests = [];
+  await page.route('https://routing.openstreetmap.de/**', route => {
+    requests.push(route.request().url());
+    const car = requests.at(-1).includes('/routed-car/');
+    return route.fulfill({json:car ? {code:'NoRoute'} : {
+      code:'Ok', routes:[{distance:1700, geometry:{
+        type:'LineString', coordinates:[[37,55],[38,50],[37,44]]
+      }}]
+    }});
+  });
+  await chooseFiles(page, 'Выбрать фотографии', [fixture('lake-may-02.jpg'), fixture('cafe.heic')]);
+  const build = page.getByRole('button', {name:'Построить', exact:true});
+  await build.waitFor();
+  assert.equal(requests.length, 0);
+  await build.click();
+  await page.getByText(/Расчётный путь · 1,7 км/).waitFor();
+  assert.match(requests[0], /routed-foot.*37\.000000,55\.000000;37\.000000,44\.000000/);
+  assert.equal(await page.locator('.trip-path').count(), 1);
+  assert.deepEqual(await page.locator('.trip-stop').allTextContents(), ['1','2']);
+  await page.getByLabel('Способ передвижения').selectOption('car');
+  await build.click();
+  await page.getByText(/Не удалось построить путь/).waitFor();
+  assert.match(requests[1], /routed-car/);
+  assert.equal(await page.locator('.trip-path').count(), 0);
+  await page.getByLabel('Способ передвижения').selectOption('sequence');
+  await build.click();
+  await page.getByText('Пунктир показывает порядок съёмки.').waitFor();
+  assert.equal(requests.length, 2);
+  const day = page.getByRole('slider', {name:'День поездки'});
+  await day.press('End');
+  assert.equal(await build.isVisible(), false);
+  assert.equal(await page.locator('.trip-path').count(), 0);
+});
