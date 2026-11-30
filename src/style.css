@@ -48,3 +48,8 @@ button:disabled { opacity:.45; cursor:default }
 #places button img { flex:none; object-fit:cover; border-radius:5px; background:#eff2ed }
 
 #place-order { margin-top:4px; padding:6px 8px; width:100%; font:inherit; color:inherit }
+
+#trip-route { margin:12px 0; padding:12px; border:1px solid #bacbbf; border-radius:8px }
+#trip-route select { display:block; font:inherit; margin:4px 0 8px }
+#trip-route a { color:#205c51 }
+.trip-stop { font-weight:bold; color:#793409 }
