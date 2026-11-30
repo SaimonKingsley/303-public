@@ -12,9 +12,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  firefox:
-    name: Сборка и проверка в Firefox
-    runs-on: ubuntu-24.04
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            os: ubuntu-24.04
+            label: Firefox
+          - browser: webkit
+            os: macos-15
+            label: WebKit · профиль iPhone 13
+    name: Сборка и проверка — ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    env:
+      PHOTO_ATLAS_BROWSER: ${{ matrix.browser }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +36,7 @@ jobs:
           cache: npm
       - name: Установить зависимости проекта
         run: npm ci
-      - name: Установить Firefox для Playwright
-        run: npx --no-install playwright-core install --with-deps firefox
+      - name: Установить браузер для Playwright
+        run: npx --no-install playwright-core install --with-deps ${{ matrix.browser }}
       - name: Собрать приложение и проверить поездку
         run: npm test

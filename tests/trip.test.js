@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
-import {firefox} from 'playwright-core';
+import {devices, firefox, webkit} from 'playwright-core';
 import {preview} from 'vite';
 
 function fixture(name) {
@@ -18,9 +18,10 @@ async function chooseFiles(page, buttonName, files) {
 async function openAtlas(t) {
   const server = await preview({base:'/303/', preview:{host:'127.0.0.1', port:0, open:false}});
   t.after(() => server.close());
-  const browser = await firefox.launch();
+  const mobile = process.env.PHOTO_ATLAS_BROWSER === 'webkit';
+  const browser = await (mobile ? webkit : firefox).launch();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await browser.newPage(mobile ? devices['iPhone 13'] : {});
 
   // Тест проверяет локальные маркеры Leaflet и не обращается к серверу тайлов.
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());
@@ -32,6 +33,10 @@ test('пополнение поездки, просмотр места и экс
   const page = await openAtlas(t);
   await chooseFiles(page, 'Выбрать фотографии', fixture('cafe.heic'));
   await page.getByText('На карте: 1 · Без GPS: 0 · Не удалось прочитать: 0').waitFor();
+  await page.getByRole('button', {name:'Смотреть фотографии'}).click();
+  await page.locator('#photo').evaluate(image => image.decode());
+  assert.equal(await page.locator('#name').innerText(), 'cafe.heic');
+  await page.getByRole('button', {name:'Закрыть', exact:true}).click();
   await chooseFiles(page, 'Добавить фотографии', [fixture('lake.jpg'), fixture('cafe.heic')]);
   await page.getByText('На карте: 2 · Без GPS: 0 · Не удалось прочитать: 0').waitFor();
   await page.getByText('Последнее добавление · Новых файлов: 1 · Повторных: 1').waitFor();
